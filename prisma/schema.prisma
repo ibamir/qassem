@@ -1,0 +1,26 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Rooms { 
+    id                  String      @id
+    title               String
+    participantsCount   Int         @default(1)       @map("participants_count")
+    createdAt           DateTime    @default(now())   @map("created_at")
+    expenses            Expenses[]
+}
+
+model Expenses { 
+    id               String      @id @default(uuid()) 
+    roomId           String      @map("room_id")
+    description      String
+    amount           Float
+    createdAt        DateTime    @default(now())        @map("created_at")
+    room    Rooms    @relation(fields: [roomId], references: [id], onDelete: Cascade)
+    @@map("expenses")    
+} 
