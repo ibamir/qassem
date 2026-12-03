@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-    metadataBase: new URL('https://vercel.app'),
+    metadataBase: new URL('https://useqassem.vercel.app/'),
     description:
         'Split expenses in TND with friends in seconds. No sign-up required, auto-deletes when everyone leaves.',
     openGraph: {
