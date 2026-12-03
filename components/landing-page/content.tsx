@@ -1,121 +1,246 @@
 'use client'
 
-import { ArrowRight, Bolt, DoorOpen, Link2, ReceiptText, Unlock, UsersRound, Key } from "lucide-react"
-import { Button } from "../ui/button"
-import { Card, CardContent } from "../ui/card"
-import { Input } from "../ui/input"
-import { Label } from "../ui/label"
-import { addRoom, addUser } from "@/app/actions"
-import { useState } from "react"
+import {
+    ArrowRight,
+    Bolt,
+    DoorOpen,
+    Link2,
+    ReceiptText,
+    Unlock,
+    UsersRound,
+    Key,
+    Plus,
+} from 'lucide-react'
+import { Button } from '../ui/button'
+import { Input } from '../ui/input'
+import { Label } from '../ui/label'
+import { addRoom, addUser } from '@/app/actions'
+import { useState } from 'react'
+import { useTheme } from 'next-themes'
+import { useRouter } from 'next/navigation'
+import { toast } from '../ui/toast'
 
 const items = [
     { label: 'Instant setup', icon: Bolt },
     { label: 'No account needed', icon: Unlock },
-    { label: 'Real-time sync', icon: UsersRound }
+    { label: 'Real-time sync', icon: UsersRound },
 ]
 
 export default function Content() {
-    const [ roomId, setRoomId ] = useState('')
+    const [roomId, setRoomId] = useState('')
     const [roomTitle, setRoomTitle] = useState('')
+
+    const router = useRouter()
 
     const handleAddRoom = async (e: React.FormEvent) => {
         e.preventDefault()
-        if (!roomId || !roomTitle.trim() ) return
 
-        await addRoom(roomId, roomTitle)
+        const cleanId = roomId.trim()
+        const cleanTitle = roomTitle.trim()
 
-        setRoomTitle('')
-        setRoomId('')
+        if (!cleanId || !cleanTitle) return
+
+        try {
+            const result = await addRoom(cleanId, cleanTitle)
+
+            if (result.success) {
+                toast.success({
+                    title: 'Room created',
+                    description: 'Your room is ready. Invite others to join!',
+                })
+
+                setRoomTitle('')
+                setRoomId('')
+                router.push(`/room/${cleanId}`)
+            } else {
+                toast.error({
+                    title: 'Failed to create room',
+                    description: 'This room ID may already be taken. Try another one.',
+                })
+            }
+        } catch {
+            toast.error({
+                title: 'Failed to create room',
+                description: 'Something went wrong. Please try again.',
+            })
+        }
     }
 
     const [joinRoomId, setJoinRoomId] = useState('')
 
     const handleAddUser = async (e: React.FormEvent) => {
         e.preventDefault()
+
         const cleanId = joinRoomId.trim()
         if (!cleanId) return
 
-        await addUser(cleanId)
+        try {
+            const result = await addUser(cleanId)
+
+            if (result.success) {
+                toast.success({
+                    title: 'Room joined',
+                    description: 'You have successfully joined the room.',
+                })
+
+                router.push(`/room/${cleanId}`)
+            } else {
+                toast.error({
+                    title: 'Failed to join room',
+                    description: 'Room not found. Check the room ID and try again.',
+                })
+            }
+        } catch {
+            toast.error({
+                title: 'Failed to join room',
+                description: 'Something went wrong. Please try again.',
+            })
+        }
     }
 
 
+    const { theme } = useTheme()
+
     return (
-        <div className='w-full h-full flex flex-col items-center justify-center gap-4'>
-            <Card className='w-full max-w-sm shadow-md'>
-                <CardContent className='flex flex-col items-center justify-between gap-4 w-full'>
-                    <div className='flex flex-col gap-1.5 justify-center items-start w-full'>
-                        <h2 className='text-lg font-bold pb-4'>Create room</h2>
-                        <Label>Room title</Label>
-                        <span className='relative w-full pb-2'>
-                            <ReceiptText className='size-4 absolute left-2 top-2' />
-                            <Input
-                                className='w-full pl-8 h-9'
-                                placeholder='Enter room name (e.g., Friday Dinner)'
-                                onChange={(e) => setRoomTitle(e.target.value)}
-                                value={roomTitle}
-                            />
-                        </span>
-                        <Label>Room id</Label>
-                        <span className='relative w-full pb-2'>
-                            <Key className='size-4 absolute left-2 top-2' />
-                            <Input
-                                className='w-full pl-8 h-9'
-                                placeholder='Enter room id (e.g., Friday-Dinner)'
-                                onChange={(e) => setRoomId(e.target.value)}
-                                value={roomId}
-                            />
-                        </span>
-                        <Button
-                            className='w-full h-9 cursor-pointer'
-                            onClick={handleAddRoom}
-                        >
-                            Create room
-                            <ArrowRight className='size-4'/>
-                        </Button>
+        <div className="mx-auto flex min-h-dvh w-full max-w-7xl items-center justify-center px-4 py-6 sm:px-6 md:min-h-0 md:h-full">
+            <div className="grid w-full grid-cols-1 items-center gap-6 lg:grid-cols-2 lg:gap-10">
+                {/* Form + Features */}
+                <div className="flex min-w-0 flex-col items-center gap-5">
+                    {/* Form */}
+                    <div className="flex h-180 w-full max-w-md flex-col justify-center gap-6">
+                        {/* Create room */}
+                        <div className="flex flex-col gap-4">
+                            <div className="flex items-start gap-3">
+                                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                                    <Plus className="size-5" />
+                                </div>
+
+                                <div className="flex flex-col gap-1">
+                                    <h2 className="text-base font-semibold tracking-tight">
+                                        Create a room
+                                    </h2>
+                                    <p className="text-sm text-muted-foreground">
+                                        Start a new group and invite others to split expenses.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-col gap-3">
+                                <div className="flex flex-col gap-2">
+                                    <Label htmlFor="room-title">Room name</Label>
+                                    <div className="relative">
+                                        <ReceiptText className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                                        <Input
+                                            id="room-title"
+                                            className="h-11 pl-10"
+                                            placeholder="e.g. Friday Dinner"
+                                            onChange={(e) => setRoomTitle(e.target.value)}
+                                            value={roomTitle}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="flex flex-col gap-2">
+                                    <Label htmlFor="room-id">Room ID</Label>
+                                    <div className="relative">
+                                        <Key className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                                        <Input
+                                            id="room-id"
+                                            className="h-11 pl-10"
+                                            placeholder="Choose a unique room ID"
+                                            onChange={(e) => setRoomId(e.target.value)}
+                                            value={roomId}
+                                        />
+                                    </div>
+                                    <p className="text-xs text-muted-foreground">
+                                        Share this ID with others so they can join.
+                                    </p>
+                                </div>
+
+                                <Button className="h-11 w-full gap-2" onClick={handleAddRoom}>
+                                    Create room
+                                    <ArrowRight className="size-4" />
+                                </Button>
+                            </div>
+                        </div>
+
+                        {/* Divider */}
+                        <div className="relative flex items-center">
+                            <div className="h-px flex-1 bg-border" />
+                            <span className="px-3 text-xs font-medium text-muted-foreground">
+                                OR
+                            </span>
+                            <div className="h-px flex-1 bg-border" />
+                        </div>
+
+                        {/* Join room */}
+                        <div className="flex flex-col gap-4">
+                            <div className="flex items-start gap-3">
+                                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
+                                    <UsersRound className="size-5" />
+                                </div>
+
+                                <div className="flex flex-col gap-1">
+                                    <h2 className="text-base font-semibold tracking-tight">
+                                        Join a room
+                                    </h2>
+                                    <p className="text-sm text-muted-foreground">
+                                        Already have a room ID? Join your group.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-col gap-2">
+                                <Label htmlFor="join-room-id">Room ID</Label>
+                                <div className="relative">
+                                    <Link2 className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                                    <Input
+                                        id="join-room-id"
+                                        className="h-11 pl-10"
+                                        placeholder="Enter room ID"
+                                        onChange={(e) => setJoinRoomId(e.target.value)}
+                                        value={joinRoomId}
+                                    />
+                                </div>
+                            </div>
+
+                            <Button
+                                variant="outline"
+                                className="h-11 w-full gap-2"
+                                onClick={handleAddUser}
+                            >
+                                Join room
+                                <DoorOpen className="size-4" />
+                            </Button>
+                        </div>
                     </div>
 
-                    <div className="flex items-center gap-4 w-full my-2">
-                        <hr className="flex-1 border-t border-neutral-300" />
-                        <span className="text-xs font-medium uppercase text-muted-foreground">
-                            OR
-                        </span>
-                        <hr className="flex-1 border-t border-neutral-300" />
+                    {/* Features */}
+                    <div className="flex w-full flex-wrap items-center justify-center gap-x-5 gap-y-3">
+                        {items.map((item) => (
+                            <div
+                                key={item.label}
+                                className="flex items-center gap-2 text-muted-foreground"
+                            >
+                                <item.icon className="size-3.5 shrink-0" />
+                                <span className="text-xs font-medium">{item.label}</span>
+                            </div>
+                        ))}
                     </div>
+                </div>
 
-
-                    <div className='flex flex-col gap-1.5 justify-center items-start w-full'>
-                        <h2 className='text-lg font-bold pb-4'>Join room</h2>
-                        <Label>Room id</Label>
-                        <span className='relative w-full pb-2'>
-                            <Link2 className='size-4 absolute left-2 top-2.5' />
-                            <Input
-                                className='w-full pl-8 h-9'
-                                placeholder='Paste room id'
-                                onChange={(e) => setJoinRoomId(e.target.value)}
-                                value={joinRoomId}
-                            />
-                        </span>
-                        <Button
-                            variant='secondary'
-                            className='w-full h-9 cursor-pointer'
-                            onClick={handleAddUser}
-                        >
-                            Join room
-                            <DoorOpen className='size-4' />
-                        </Button>
-                    </div>
-                </CardContent>
-            </Card>
-            <div className='flex items-center justify-center gap-4 w-full max-w-sm'>
-                {items.map((i) => (
-                    <div 
-                        className='flex md:flex-row flex-wrap items-center justify-center gap-2'
-                        key={i.label}
-                    >
-                        <i.icon className='size-4'/>
-                        <span className='text-xs'>{i.label}</span>
-                    </div>
-                ))}
+                {/* Illustration */}
+                <div className="flex h-fit w-fit min-w-0 items-center justify-center overflow-hidden rounded-2xl border border-primary">
+                    <img
+                        src={
+                            theme === 'dark'
+                                ? '/landing-page-image-dark.jpg'
+                                : '/landing-page-image.jpg'
+                        }
+                        alt="Split expenses with your group"
+                        className="h-180 w-full rounded-2xl object-contain"
+                    />
+                </div>
             </div>
         </div>
     )

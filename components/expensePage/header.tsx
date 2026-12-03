@@ -3,7 +3,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { Button } from '../ui/button'
 import { Check, Copy, Hash, UsersRound } from 'lucide-react'
-import { Badge } from '../ui/badge'
 
 type HeaderProps = {
     code: string
@@ -12,49 +11,66 @@ type HeaderProps = {
     participantsCount: number
 }
 
-export default function Header({ 
-    roomTitle,
-    code,
-    onCopy,
-    participantsCount
-}: HeaderProps) {
+export default function Header({ roomTitle, code, onCopy, participantsCount }: HeaderProps) {
     const [copied, setCopied] = useState(false)
-    const copyTimer = useRef<number | undefined>(undefined)
-    const handleCopy = useCallback(async () => {
-        if (onCopy) await onCopy()
-        else await navigator.clipboard?.writeText(code)
+    const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
-        setCopied(true)
-        if (copyTimer.current) window.clearTimeout(copyTimer.current)
-        copyTimer.current = window.setTimeout(() => setCopied(false), 1600)
+    const handleCopy = useCallback(async () => {
+        try {
+            if (onCopy) {
+                await onCopy()
+            } else {
+                await navigator.clipboard.writeText(code)
+            }
+
+            setCopied(true)
+
+            if (copyTimer.current) clearTimeout(copyTimer.current)
+
+            copyTimer.current = setTimeout(() => {
+                setCopied(false)
+            }, 1600)
+        } catch (error) {
+            console.error('Failed to copy room ID:', error)
+        }
     }, [code, onCopy])
 
     return (
-        <div className='w-full flex flex-col md:items-center justify-between gap-4'>
-            <span className='w-full flex items-center gap-2 text-primary'>
-                <Hash className='size-5'/>
-                <h1 className='font-bold text-lg text-primary'>{roomTitle}</h1>
-            </span>
-            
-            <div className='flex items-center justify-between w-full px-4 shrink-0'>
-                <span className='flex items-center justify-center gap-4 py-3'>
-                    <span className='flex items-center justify-center gap-2'>
-                        <UsersRound className='size-4' />
-                        <p>Participants</p>
+        <header className="flex w-full flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-2.5">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <Hash className="size-4" />
+                </div>
+
+                <div className="flex min-w-0 flex-col gap-0.5">
+                    <h1 className="truncate text-sm font-semibold tracking-tight">{roomTitle}</h1>
+                    <p className="text-xs text-muted-foreground">Current room</p>
+                </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+                <div className="flex h-10 items-center gap-2 rounded-lg border border-border/70 px-3">
+                    <UsersRound className="size-4 text-muted-foreground" />
+                    <span className="text-sm font-medium tabular-nums">{participantsCount}</span>
+                    <span className="text-xs text-muted-foreground">
+                        {participantsCount === 1 ? 'person' : 'people'}
                     </span>
-                    <Badge className='flex items-center justify-center gap-4 px-1.5'>
-                        {participantsCount}
-                    </Badge>
-                </span>
+                </div>
+
                 <Button
-                    variant='secondary'
+                    variant="outline"
+                    size="sm"
+                    className="h-9 gap-2 rounded-lg"
                     onClick={handleCopy}
-                    size='icon'
                 >
-                    {copied ? <Check className='size-4' /> : <Copy className='size-4' />}
+                    {copied ? (
+                        <Check className="size-4 text-green-600" />
+                    ) : (
+                        <Copy className="size-4" />
+                    )}
+                    {copied ? 'Copied!' : 'Copy ID'}
                 </Button>
             </div>
-            </div>
-            
+        </header>
     )
 }

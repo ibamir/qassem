@@ -1,9 +1,6 @@
-import Content from '@/components/expensePage/content';
-import { HeaderLoader } from '@/components/expensePage/loaders';
-import Header from '@/components/header';
-import { prisma } from '@/lib/prisma';
-import { Suspense } from 'react';
-
+import Content from '@/components/expensePage/content'
+import Header from '@/components/header'
+import { prisma } from '@/lib/prisma'
 
 export default async function room() {
     'use cache'
@@ -12,11 +9,16 @@ export default async function room() {
     })
 
     return (
-        <div className='w-full h-dvh p-6 flex flex-col gap-4'>
-            <Suspense fallback={<HeaderLoader />}>
+        <div className="flex min-h-dvh w-full flex-col gap-4 p-4 sm:gap-6 md:h-dvh md:min-h-0 md:overflow-hidden">
+            {/* Global header */}
+            <div className="mx-auto w-full shrink-0">
                 <Header />
-            </Suspense>  
-            <Content room={room}/>
+            </div>
+
+            {/* Room dashboard */}
+            <div className="flex min-h-0 w-full lg:p-12 flex-1 flex-col p-4">
+                <Content room={room} />
+            </div>
         </div>
     )
 }

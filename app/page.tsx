@@ -1,16 +1,15 @@
-import { HeaderLoader } from "@/components/expensePage/loaders";
-import Header from "@/components/header";
-import Content from "@/components/landing-page/content";
-import { Suspense } from "react"
-
+import Header from '@/components/header'
+import Content from '@/components/landing-page/content'
 
 export default function Home() {
     return (
-        <div className='w-full h-screen flex flex-col items-center gap-8 p-3'>
-            <Suspense fallback={<HeaderLoader />}>
+        <div className="flex min-h-dvh w-full flex-col gap-5 p-4 sm:gap-6 sm:p-6 md:h-dvh md:min-h-0 md:overflow-hidden">
+            {/* Global header */}
+            <div className="mx-auto w-full shrink-0">
                 <Header />
-                <Content />
-            </Suspense>
+            </div>
+
+            <Content />
         </div>
     )
 }

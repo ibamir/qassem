@@ -2,73 +2,74 @@
 
 import { prisma } from '@/lib/prisma'
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
 
-// Add item to the database
-export async function addExpense(roomId: string, description: string, amount: number) {
-    if (!description.trim() || amount <= 0) return
-
-    await prisma.expenses.create({
-        data: {
-            roomId,
-            description: description.trim(),
-            amount,
-        },
-    })
-
-    revalidatePath(`/room/${roomId}`)
+type ActionResult = {
+    success: boolean
+    roomId?: string
 }
 
-// delete item from the database
-export async function deleteExpense(roomId: string, expenseId: string) {
-    await prisma.expenses.delete({
-        where: { id: expenseId },
-    })
-
-    revalidatePath(`/room/${roomId}`)
-}
-
-// Leave room
-export async function leaveRoom(roomId: string) {
-    const updated = await prisma.rooms.update({
-        where: { id: roomId },
-        data: { participantsCount: { decrement: 1 } },
-    })
-
-    if (updated.participantsCount <= 0) {
-        await prisma.rooms.delete({ where: { id: roomId } })
-    } else {
-        revalidatePath(`/room/${roomId}`)
-    }
-
-    redirect('/')
-}
-
-// Get the room id
+// 01 - Get the room
 export async function getRoom(roomId: string) {
     return prisma.rooms.findUnique({
         where: { id: roomId },
     })
 }
 
-// Create room
-export async function addRoom(id: string, title: string) {
-    if (!title.trim() || !id.trim()) return
+// 02 - Create room
+export async function addRoom(id: string, title: string): Promise<ActionResult> {
+    if (!title.trim() || !id.trim()) {
+        return { success: false }
+    }
 
-    await prisma.rooms.create({
-        data: {
-            id,
-            title: title.trim(),
-        },
-    })
+    try {
+        await prisma.rooms.create({
+            data: {
+                id,
+                title: title.trim(),
+            },
+        })
 
-    redirect(`/room/${id}`)
+        revalidatePath(`/room/${id}`)
+        return { success: true, roomId: id }
+    } catch (error) {
+        console.error('Failed to create room:', error)
+        return { success: false }
+    }
 }
 
-// Add user to room
-export async function addUser(roomId: string) {
+// 03 - Leave room
+export async function leaveRoom(roomId: string): Promise<ActionResult> {
+    try {
+        const updated = await prisma.rooms.update({
+            where: { id: roomId },
+            data: {
+                participantsCount: { decrement: 1 },
+            },
+        })
+
+        if (updated.participantsCount <= 0) {
+            await prisma.rooms.delete({
+                where: { id: roomId },
+            })
+            revalidatePath('/')
+        } else {
+            revalidatePath(`/room/${roomId}`)
+        }
+
+        return { success: true }
+    } catch (error) {
+        console.error('Failed to leave room:', error)
+        return { success: false }
+    }
+}
+
+// 04 - Add user to room
+export async function addUser(roomId: string): Promise<ActionResult> {
     const cleanId = roomId.trim()
-    if (!cleanId) return false
+
+    if (!cleanId) {
+        return { success: false }
+    }
 
     try {
         await prisma.rooms.update({
@@ -77,10 +78,53 @@ export async function addUser(roomId: string) {
                 participantsCount: { increment: 1 },
             },
         })
-    } catch {
-        return false
+
+        revalidatePath(`/room/${cleanId}`)
+        return { success: true, roomId: cleanId }
+    } catch (error) {
+        console.error('Failed to add user:', error)
+        return { success: false }
+    }
+}
+
+// 05 - Add item to the database
+export async function addExpense(
+    roomId: string,
+    description: string,
+    amount: number,
+): Promise<ActionResult> {
+    if (!description.trim() || !Number.isFinite(amount) || amount <= 0) {
+        return { success: false }
     }
 
-    revalidatePath(`/room/${cleanId}`)
-    redirect(`/room/${cleanId}`)
+    try {
+        await prisma.expenses.create({
+            data: {
+                roomId,
+                description: description.trim(),
+                amount,
+            },
+        })
+
+        revalidatePath(`/room/${roomId}`)
+        return { success: true }
+    } catch (error) {
+        console.error('Failed to add expense:', error)
+        return { success: false }
+    }
+}
+
+// 06 - Delete item from the database
+export async function deleteExpense(roomId: string, expenseId: string): Promise<ActionResult> {
+    try {
+        await prisma.expenses.delete({
+            where: { id: expenseId },
+        })
+
+        revalidatePath(`/room/${roomId}`)
+        return { success: true }
+    } catch (error) {
+        console.error('Failed to delete expense:', error)
+        return { success: false }
+    }
 }

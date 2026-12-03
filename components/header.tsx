@@ -1,34 +1,45 @@
 'use client'
 
-import { leaveRoom } from "@/app/actions"
-import { ModeToggle } from "./theme/theme-toggle"
-import { Button } from "./ui/button"
-import { useParams } from "next/navigation"
-import { DoorOpen } from "lucide-react"
+import { ModeToggle } from './theme/theme-toggle'
+import { Button } from './ui/button'
+import { DoorOpen } from 'lucide-react'
+import { useTheme } from 'next-themes'
+import { Suspense } from 'react'
+import { LeaveButtonLoader } from './expensePage/loaders'
+import LeaveRoomButton from './expensePage/leaveRoomButton'
 
+export default function Header() {
+    const { theme } = useTheme()
 
-export default function Header(){
-    const params = useParams<{ roomId?: string }>();
-    const roomId = params?.roomId;
 
     return (
-        <div className='w-full flex items-center justify-between border rounded-2xl p-4 shadow-md'>
-            <span className='w-full flex items-center gap-2 text-primary'>
-                <h1 className='font-bold text-lg text-primary'>Split The Bill</h1>
-            </span>
-            <ModeToggle />
-            {roomId && (
-               <Button
-                    variant='ghost'
-                    className='grow border-none text-destructive hover:text-destructive cursor-pointer'
-                    onClick={async () => {
-                        localStorage.removeItem(`joined_${roomId}`)
-                        await leaveRoom(roomId)
-                    }}
-                >
-                    <DoorOpen className='size-4' />
-                </Button> 
-            )}
-        </div>
+        <header className="flex w-full items-center justify-between px-4 py-3 sm:px-5">
+            {/* Brand */}
+            <div className="flex min-w-0 items-center gap-3">
+                <img
+                    src={theme === 'dark' ? '/dark.svg' : '/light.svg'}
+                    alt="Qassem"
+                    className="size-9"
+                />
+
+                <div className="flex flex-col">
+                    <h1 className="text-base font-bold leading-tight tracking-tight">Qassem</h1>
+                    <span className="text-[11px] text-muted-foreground">
+                        Expenses, shared fairly.
+                    </span>
+                </div>
+            </div>
+
+            {/* Actions */}
+            <div className="flex shrink-0 items-center gap-2">
+                <Suspense fallback={<LeaveButtonLoader />}>
+                    <LeaveRoomButton />
+                </Suspense>
+
+                <div className="h-5 w-px bg-border" />
+
+                <ModeToggle />
+            </div>
+        </header>
     )
 }
