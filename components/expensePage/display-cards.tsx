@@ -6,6 +6,7 @@ import { Button } from '../ui/button'
 import { ScrollArea } from '../ui/scroll-area'
 import { deleteExpense } from '@/app/actions'
 import { toast } from '../ui/toast'
+import { useRouter } from 'next/navigation'
 
 type ExpenseProps = {
     roomId: string
@@ -19,6 +20,7 @@ type DisplayCardsProps = {
 }
 
 export default function DisplayCards({ expenses }: DisplayCardsProps) {
+    const router = useRouter()
     const totalExpenses = expenses.length
 
     const handleDeleteExpense = async (roomId: string, expenseId: string) => {
@@ -30,12 +32,19 @@ export default function DisplayCards({ expenses }: DisplayCardsProps) {
                     title: 'Expense deleted',
                     description: 'Your expense was deleted successfully.',
                 })
+            } else if (result.reason === 'not_found') {
+                toast.error({
+                    title: 'Already deleted',
+                    description: 'This expense was already deleted.',
+                })
+                router.refresh()
             } else {
                 toast.error({
                     title: 'Failed to delete expense',
                     description: 'Something went wrong. Please try again.',
                 })
             }
+
         } catch {
             toast.error({
                 title: 'Failed to delete expense',

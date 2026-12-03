@@ -19,7 +19,7 @@ export default function Content({ room }: { room: RoomWithExpenses | null }) {
 
     // 2. Divide by participantsCount (guard against 0 to avoid NaN/Infinity)
     const count = room?.participantsCount ?? 0
-    const perPerson = count > 0 ? Number((total / count).toFixed(2)) : 0
+    const perPerson = count > 0 ? Math.ceil((total / count) * 100) / 100 : 0
 
     return (
         <div className="mx-auto flex min-h-full w-full  flex-col gap-8">

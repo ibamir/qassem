@@ -1,12 +1,14 @@
 <p align="center">
-  <img src="./public/github-banner.png" alt="Qassem Banner" width="100%" />
+  <img src="./public/github-banner.svg" alt="Qassem Banner" width="100%" />
 </p>
 
 # Qassem
 
 A simple, no-login bill-splitting app for group expenses in **TND** (Tunisian Dinar), built with Next.js, React, Tailwind CSS, Prisma, and PostgreSQL.
 
-> **Status:** Qassem is **no longer maintained**. No further updates, bug fixes, or feature additions are planned.
+**Live:** [useqassem.vercel.app](https://useqassem.vercel.app)
+
+> **Status:** Qassem is feature-complete. No further feature work is planned.
 
 ## Screenshots
 
@@ -34,18 +36,37 @@ A simple, no-login bill-splitting app for group expenses in **TND** (Tunisian Di
 | :--- | :--- |
 | **No Authentication** | Create or join a shared room right away without signing up or logging in. |
 | **Expense Tracking** | Add and delete expenses inside a shared room with amounts in TND. |
-| **Equal Split Calculation** | Automatically calculates each participant's equal share from recorded expenses. |
-| **Room Lifecycle** | Participants can leave a room, and empty rooms are removed from the database. |
+| **Equal Split Calculation** | Divides the room total by the number of participants. Shares are rounded up to the next 0.01 TND so the group never underpays. |
+| **Live Updates** | Changes made by one participant appear on everyone else's screen within about 4 seconds (polling, see [Design Decisions](#design-decisions)). |
+| **Room Lifecycle** | Participants can leave a room, and a room is deleted when the last participant leaves. |
 | **Theme & Sound Feedback** | Includes light/dark theme support and toast notifications with sound cues. |
 
 ## Tech Stack
 
 | Category | Technologies |
 | :--- | :--- |
-| **Framework** | <kbd>[Next.js](https://nextjs.org/)</kbd>   <kbd>[React](https://react.dev/)</kbd> |
-| **Language** | <kbd>[TypeScript](https://www.typescriptlang.org/</kbd>) |
-| **Styling & UI** | <kbd>[Tailwind CSS](https://tailwindcss.com/)</kbd>   <kbd>[shadcn/ui](https://ui.shadcn.com/)<kbd> |
-| **Database & ORM** | <kbd>[PostgreSQL](https://www.postgresql.org/)</kbd>   <kbd>[Prisma](https://www.prisma.io/)</kbd>   <kbd>[Neon](https://neon.tech/)</kbd> |
+| **Framework** | <kbd>[Next.js](https://nextjs.org/)</kbd> <kbd>[React](https://react.dev/)</kbd> |
+| **Language** | <kbd>[TypeScript](https://www.typescriptlang.org/)</kbd> |
+| **Styling & UI** | <kbd>[Tailwind CSS](https://tailwindcss.com/)</kbd> <kbd>[shadcn/ui](https://ui.shadcn.com/)</kbd> |
+| **Database & ORM** | <kbd>[PostgreSQL](https://www.postgresql.org/)</kbd> <kbd>[Prisma](https://www.prisma.io/)</kbd> <kbd>[Neon](https://neon.tech/)</kbd> |
+
+## Design Decisions
+
+**No accounts.** A room is identified only by its room ID, and anyone who has the ID can view the room, add expenses, and delete expenses. This keeps joining to a single step. Because the ID is the only access control, every expense write and delete is scoped to the room (`deleteMany({ where: { id, roomId } })`), so knowing an expense ID alone is not enough to delete it from another room.
+
+**Participants are counted, not tracked.** With no accounts there is no identity to track, so the app keeps a counter: it goes up when someone joins and down when someone taps **Leave room**. When the counter reaches zero, the room is deleted with a conditional delete, so a room that gained a participant in the meantime is not removed. A heartbeat-based presence system would also catch closed tabs, but it needs an extra table, a timer on every client, and a cleanup job, which is more than a small no-login app justifies. The consequences are listed under [Known Limitations](#known-limitations).
+
+**Live updates use polling, not push.** The room page is a server component that reads the room and its expenses from PostgreSQL. A small client component (`live-refresh.tsx`) calls `router.refresh()` every 4 seconds while the tab is visible, and once more when the tab becomes visible again. This avoids WebSockets and any extra service or environment variable. The cost is a delay of up to about 4 seconds and one server render per visible tab per interval.
+
+**Deleting an already-deleted expense is reported, not treated as an error.** If two people delete the same expense, the second request matches no row. The action returns `reason: 'not_found'`, the client shows an "Already deleted" toast and refreshes the list.
+
+## Known Limitations
+
+- **Closed tabs are not detected.** A room is deleted only when its last participant explicitly taps **Leave room**. Rooms abandoned by closing the tab remain in the database until removed manually.
+- **The participant count affects the split.** The per-person share is the total divided by the participant counter. A participant who closes the tab without leaving keeps the count high, which lowers everyone's share until the room ends.
+- **Updates are not instant.** Other participants see changes after the next 4-second poll.
+- **Equal split only.** There is no per-person or custom split.
+- **The room ID is the only protection.** Share it only with the people you want in the room.
 
 ## Environment Variables & Credentials
 
@@ -115,7 +136,27 @@ flowchart LR
   prisma -.->|"reads / writes / deletes"| pg
 ```
 
-### 3. Shared Layout, Theme & Sound System
+### 3. Live Updates Between Participants
+**Role:** Shows how a change made by one participant reaches everyone else's screen.
+
+```mermaid
+%%{init: { 'flowchart': { 'curve': 'linear', 'nodeSpacing': 50, 'rankSpacing': 120 } }}%%
+flowchart LR
+  a["Participant A<br/>[add-box.tsx]"]
+  actions["Room actions<br/>[actions.ts]"]
+  pg["PostgreSQL"]
+  refresh["Live refresh<br/>[live-refresh.tsx]"]
+  room["Room route<br/>[page.tsx]"]
+  b["Participant B screen"]
+
+  a -->|"add / delete expense"| actions
+  actions -.->|"writes"| pg
+  refresh -->|"router.refresh() every 4s"| room
+  room -.->|"queries"| pg
+  room -->|"fresh data"| b
+```
+
+### 4. Shared Layout, Theme & Sound System
 **Role:** Shows how the root layout wires up global navigation, light/dark theme controls, toast notifications, and sound cues.
 
 ```mermaid
@@ -157,6 +198,7 @@ flowchart LR
 │   │   ├── display-cards.tsx
 │   │   ├── header.tsx
 │   │   ├── leaveRoomButton.tsx
+│   │   ├── live-refresh.tsx
 │   │   └── result.tsx
 │   ├── landing-page/content.tsx
 │   ├── theme/
@@ -183,7 +225,7 @@ flowchart LR
 1. Clone the repository:
 
 ```bash
-git clone [https://github.com/ibamir/qassem.git](https://github.com/ibamir/qassem.git)
+git clone https://github.com/ibamir/qassem.git
 cd qassem
 ```
 
@@ -202,12 +244,6 @@ npx prisma migrate deploy
 npm run dev
 ```
 
-## Contributing & License
+## License
 
-Because this project is no longer maintained, new features and active issue triage are not planned.
-
-Licensed under the **MIT License** — see the [LICENSE](./LICENSE) file for details.
-
-## Project Status
-
-> **Note:** Qassem is **no longer maintained**. No further updates, bug fixes, or feature additions are planned.
+Licensed under the **MIT License**. See the [LICENSE](./LICENSE) file for details.

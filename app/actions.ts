@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache'
 type ActionResult = {
     success: boolean
     roomId?: string
+    reason?: 'not_found'
 }
 
 // 01 - Get the room
@@ -48,8 +49,8 @@ export async function leaveRoom(roomId: string): Promise<ActionResult> {
         })
 
         if (updated.participantsCount <= 0) {
-            await prisma.rooms.delete({
-                where: { id: roomId },
+            await prisma.rooms.deleteMany({
+                where: { id: roomId, participantsCount: { lte: 0 } },
             })
             revalidatePath('/')
         } else {
@@ -117,11 +118,13 @@ export async function addExpense(
 // 06 - Delete item from the database
 export async function deleteExpense(roomId: string, expenseId: string): Promise<ActionResult> {
     try {
-        await prisma.expenses.delete({
-            where: { id: expenseId },
+        const { count } = await prisma.expenses.deleteMany({
+            where: { id: expenseId, roomId },
         })
 
         revalidatePath(`/room/${roomId}`)
+
+        if (count === 0) return { success: false, reason: 'not_found' }
         return { success: true }
     } catch (error) {
         console.error('Failed to delete expense:', error)

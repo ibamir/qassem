@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="100%" height="100%" role="img" aria-labelledby="qassem-banner-title qassem-banner-desc">
+  <title id="qassem-banner-title">Qassem — Group Bill Splitting in TND</title>
+  <desc id="qassem-banner-desc">Light mode banner for Qassem with a #FAF5F0 background and #524A72 text and accents.</desc>
+
+  <defs>
+    
+    <radialGradient id="bannerGlow" cx="76%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#524A72" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#FAF5F0" stop-opacity="0" />
+    </radialGradient>
+
+    
+    <pattern id="bannerGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#524A72" stroke-width="0.65" stroke-opacity="0.08" />
+    </pattern>
+  </defs>
+
+  
+  <rect width="1280" height="320" rx="18" fill="#FAF5F0" />
+  <rect width="1280" height="320" rx="18" fill="url(#bannerGrid)" />
+  <rect width="1280" height="320" rx="18" fill="url(#bannerGlow)" />
+
+  
+  <rect x="1" y="1" width="1278" height="318" rx="17" fill="none" stroke="#524A72" stroke-width="1.3" stroke-opacity="0.22" />
+
+  
+  <rect x="72" y="54" width="214" height="30" rx="15" fill="#524A72" fill-opacity="0.1" stroke="#524A72" stroke-width="1" stroke-opacity="0.25" />
+  <circle cx="90" cy="69" r="4.5" fill="#524A72" />
+  <text x="103" y="74" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, sans-serif" font-size="13" font-weight="600" letter-spacing="0.4" fill="#524A72">
+    NO-LOGIN BILL SPLITTER
+  </text>
+
+  
+  <text x="70" y="148" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, sans-serif" font-size="68" font-weight="800" letter-spacing="-1.5" fill="#524A72">
+    Qassem
+  </text>
+
+  
+  <text x="72" y="192" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, sans-serif" font-size="22" font-weight="400" fill="#524A72" fill-opacity="0.88">
+    Effortless group expenses &amp; equal shares in <tspan font-weight="700" fill="#524A72">TND</tspan>
+  </text>
+
+  
+  <g font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#524A72">
+    <rect x="72" y="226" width="112" height="32" rx="8" fill="#FAF5F0" stroke="#524A72" stroke-width="1.1" stroke-opacity="0.25" />
+    <text x="128" y="247" text-anchor="middle">Next.js</text>
+
+    <rect x="196" y="226" width="96" height="32" rx="8" fill="#FAF5F0" stroke="#524A72" stroke-width="1.1" stroke-opacity="0.25" />
+    <text x="244" y="247" text-anchor="middle">Prisma</text>
+
+    <rect x="304" y="226" width="128" height="32" rx="8" fill="#FAF5F0" stroke="#524A72" stroke-width="1.1" stroke-opacity="0.25" />
+    <text x="368" y="247" text-anchor="middle">PostgreSQL</text>
+  </g>
+
+  
+  <g transform="translate(760, 56)">
+    <rect x="0" y="0" width="440" height="208" rx="16" fill="#FAF5F0" stroke="#524A72" stroke-width="1.3" stroke-opacity="0.25" />
+
+    
+    <rect x="24" y="22" width="48" height="48" rx="12" fill="#524A72" />
+    <g transform="translate(36, 34)" stroke="#FAF5F0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <circle cx="12" cy="12" r="9.5" />
+      <line x1="5.2" y1="5.2" x2="18.8" y2="18.8" />
+    </g>
+
+    <text x="86" y="42" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, sans-serif" font-size="17" font-weight="700" fill="#524A72">
+      Shared Room · Equal Split
+    </text>
+    <text x="86" y="64" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, sans-serif" font-size="13.5" font-weight="500" fill="#524A72" fill-opacity="0.78">
+      Instant calculation · No account needed
+    </text>
+
+    <line x1="24" y1="88" x2="416" y2="88" stroke="#524A72" stroke-width="1" stroke-opacity="0.16" />
+
+    
+    <text x="24" y="122" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, sans-serif" font-size="12.5" font-weight="700" letter-spacing="0.4" fill="#524A72" fill-opacity="0.78">
+      TOTAL EXPENSES
+    </text>
+    <text x="24" y="152" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, sans-serif" font-size="25" font-weight="800" fill="#524A72">
+      120.000 TND
+    </text>
+
+    
+    <rect x="226" y="104" width="190" height="76" rx="12" fill="#524A72" />
+    <text x="242" y="126" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.4" fill="#FAF5F0" fill-opacity="0.85">
+      EACH SHARE (4 PEOPLE)
+    </text>
+    <text x="242" y="158" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, sans-serif" font-size="24" font-weight="800" fill="#FAF5F0">
+      30.000 TND
+    </text>
+  </g>
+</svg>
