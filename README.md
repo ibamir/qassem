@@ -204,7 +204,9 @@ npm run dev
 
 ## Contributing & License
 
-Because this project is no longer maintained, pull requests and issues are not actively triaged. Check the repository license file for usage terms.
+Because this project is no longer maintained, new features and active issue triage are not planned.
+
+Licensed under the **MIT License** — see the [LICENSE](./LICENSE) file for details.
 
 ## Project Status
 
