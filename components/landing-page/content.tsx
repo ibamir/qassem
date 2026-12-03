@@ -230,7 +230,7 @@ export default function Content() {
                 </div>
 
                 {/* Illustration */}
-                <div className="flex h-fit w-fit min-w-0 items-center justify-center overflow-hidden rounded-2xl border border-primary">
+                <div className="h-fit w-fit min-w-0 items-center justify-center overflow-hidden rounded-2xl border border-primary lg:block hidden">
                     <img
                         src={
                             theme === 'dark'

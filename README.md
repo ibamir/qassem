@@ -1,115 +1,211 @@
-<div align="center">
-    <img src="./public/github-banner.png" alt="Qassem — Expenses, shared fairly" width="100%" />
-</div>
+<p align="center">
+  <img src="./public/github-banner.png" alt="Qassem Banner" width="100%" />
+</p>
 
+# Qassem
 
-## About
+A simple, no-login bill-splitting app for group expenses in **TND** (Tunisian Dinar), built with Next.js, React, Tailwind CSS, Prisma, and PostgreSQL.
 
-**Qassem** is a room-based bill-splitting app that helps groups track shared expenses and see how much each person owes—without signing up or creating an account. Create a room, share the room ID, and start adding expenses together.
+> **Status:** Qassem is **no longer maintained**. No further updates, bug fixes, or feature additions are planned.
 
-- **No authentication required:** Jump straight into splitting expenses with a room ID.
-- **Equal split calculations:** Tracks total expenses and divides costs evenly across active participants.
-- **Currency:** Tunisian dinar (TND).
+## Screenshots
+
+<details>
+<summary>Desktop Screenshot</summary>
+
+<br />
+
+![Qassem Desktop View](./public/screenshot-desktop.png)
+
+</details>
+
+<details>
+<summary>Mobile Screenshot</summary>
+
+<br />
+
+![Qassem Mobile View](./public/screenshot-mobile.png)
+
+</details>
 
 ## Features
 
 | Feature | Description |
 | :--- | :--- |
-| **Create a room** | Start a shared expense room with a room name and unique ID. |
-| **Join a room** | Join an existing group using its room ID. |
-| **Expense management** | Add and remove expense items as they come up. |
-| **Participant tracking** | Keep track of everyone in the room as people join and leave. |
-| **Automatic split math** | View total spend and each participant's equal share at a glance. |
-| **Automatic room cleanup** | Rooms are designed to be removed once everyone leaves. |
-| **Responsive UI & themes** | Works on desktop and mobile with light and dark mode support. |
+| **No Authentication** | Create or join a shared room right away without signing up or logging in. |
+| **Expense Tracking** | Add and delete expenses inside a shared room with amounts in TND. |
+| **Equal Split Calculation** | Automatically calculates each participant's equal share from recorded expenses. |
+| **Room Lifecycle** | Participants can leave a room, and empty rooms are removed from the database. |
+| **Theme & Sound Feedback** | Includes light/dark theme support and toast notifications with sound cues. |
 
 ## Tech Stack
 
 | Category | Technologies |
 | :--- | :--- |
-| **Framework** | [Next.js](https://nextjs.org/), [React](https://react.dev/) |
-| **Language** | [TypeScript](https://www.typescriptlang.org/) |
-| **Styling & UI** | [Tailwind CSS](https://tailwindcss.com/), [shadcn/ui](https://ui.shadcn.com/) |
-| **Database & ORM** | [PostgreSQL](https://www.postgresql.org/), [Prisma](https://www.prisma.io/), [Neon](https://neon.tech/) |
+| **Framework** | <kbd>[Next.js](https://nextjs.org/)</kbd>   <kbd>[React](https://react.dev/)</kbd> |
+| **Language** | <kbd>[TypeScript](https://www.typescriptlang.org/</kbd>) |
+| **Styling & UI** | <kbd>[Tailwind CSS](https://tailwindcss.com/)</kbd>   <kbd>[shadcn/ui](https://ui.shadcn.com/)<kbd> |
+| **Database & ORM** | <kbd>[PostgreSQL](https://www.postgresql.org/)</kbd>   <kbd>[Prisma](https://www.prisma.io/)</kbd>   <kbd>[Neon](https://neon.tech/)</kbd> |
+
+## Environment Variables & Credentials
+
+No user login or authentication credentials are required to use the app. Database access is configured via environment variables in `.env`:
+
+| Variable | Required | Description |
+| :--- | :--- | :--- |
+| `DATABASE_URL` | Yes | PostgreSQL connection string (e.g., Neon pooled connection URL) used by Prisma. |
+
+Example `.env`:
+
+```env
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/qassem?sslmode=require"
+```
+
+> **Note:** Never commit real credentials or production connection strings to version control.
+
+## Architecture
+
+### 1. Room Entry & Expense Flow
+**Role:** Shows how participants create or join a room, view or manage expenses and equal splits, and leave a room.
+
+```mermaid
+%%{init: { 'flowchart': { 'curve': 'linear', 'nodeSpacing': 50, 'rankSpacing': 120 } }}%%
+flowchart LR
+  people["Participants"]
+  home["Home route<br/>[page.tsx]"]
+  entry["Create / join<br/>[content.tsx]"]
+  room["Room route<br/>[page.tsx]"]
+  dash["Room dashboard<br/>[content.tsx]"]
+  add["Add expense<br/>[add-box.tsx]"]
+  list["Expense list<br/>[display-cards.tsx]"]
+  split["Equal split<br/>[result.tsx]"]
+  leave["Leave room<br/>[leaveRoomButton.tsx]"]
+
+  people -->|"open app"| home -->|"renders"| entry
+  people -->|"open room"| room -->|"renders"| dash
+  dash -->|"renders"| add
+  dash -->|"renders"| list
+  dash -->|"renders"| split
+  people -->|"record / manage"| add
+  people -->|"view split"| split
+  people -->|"leave room"| leave
+```
+
+### 2. Server Actions & Database Persistence
+**Role:** Shows how room actions, room queries, and Prisma read, write, and delete data in PostgreSQL.
+
+```mermaid
+%%{init: { 'flowchart': { 'curve': 'linear', 'nodeSpacing': 55, 'rankSpacing': 130 } }}%%
+flowchart LR
+  entry["Create / join<br/>[content.tsx]"]
+  add["Add expense<br/>[add-box.tsx]"]
+  list["Expense list<br/>[display-cards.tsx]"]
+  leave["Leave room<br/>[leaveRoomButton.tsx]"]
+  room["Room route<br/>[page.tsx]"]
+  actions["Room actions<br/>[actions.ts]"]
+  prisma["Prisma client<br/>[prisma.ts]"]
+  pg["PostgreSQL"]
+
+  entry -->|"create / join"| actions
+  add -->|"add expense"| actions
+  list -->|"delete expense"| actions
+  leave -->|"leave room"| actions
+  room -->|"query room"| prisma
+  actions -->|"uses"| prisma
+  prisma -.->|"reads / writes / deletes"| pg
+```
+
+### 3. Shared Layout, Theme & Sound System
+**Role:** Shows how the root layout wires up global navigation, light/dark theme controls, toast notifications, and sound cues.
+
+```mermaid
+%%{init: { 'flowchart': { 'curve': 'linear', 'nodeSpacing': 50, 'rankSpacing': 120 } }}%%
+flowchart LR
+  layout["App layout<br/>[layout.tsx]"]
+  theme_prov["Theme setup<br/>[theme-provider.tsx]"]
+  header["Global header<br/>[header.tsx]"]
+  theme_toggle["Theme controls<br/>[theme-toggle.tsx]"]
+  toaster["Toaster provider<br/>[toaster-provider.tsx]"]
+  toast["Toast system<br/>[toast.tsx]"]
+  effects["Toast effects<br/>[toast-effects.ts]"]
+  variants["Toast variants<br/>[toast-variants.ts]"]
+  sound_cues["Sound cues<br/>[sound-cuelume.ts]"]
+  sound["Sound provider<br/>[sound.tsx]"]
+
+  layout -->|"configures"| theme_prov
+  layout -->|"renders"| header -->|"renders"| theme_toggle
+  layout -->|"renders"| toaster -->|"renders"| toast
+  toast -->|"uses effects"| effects
+  toast -->|"uses variants"| variants
+  toast -->|"plays cues"| sound
+  toaster -->|"provides sound"| sound
+  toaster -->|"configures cues"| sound_cues -->|"implements player"| sound
+```
+
+## Project Structure
+
+```text
+├── app/
+│   ├── actions.ts
+│   ├── layout.tsx
+│   ├── page.tsx
+│   └── room/[roomId]/page.tsx
+├── components/
+│   ├── expensePage/
+│   │   ├── add-box.tsx
+│   │   ├── content.tsx
+│   │   ├── display-cards.tsx
+│   │   ├── header.tsx
+│   │   ├── leaveRoomButton.tsx
+│   │   └── result.tsx
+│   ├── landing-page/content.tsx
+│   ├── theme/
+│   │   ├── theme-provider.tsx
+│   │   └── theme-toggle.tsx
+│   ├── toaster/toaster-provider.tsx
+│   ├── ui/
+│   │   ├── toast-effects.ts
+│   │   ├── toast-variants.ts
+│   │   └── toast.tsx
+│   └── header.tsx
+├── lib/
+│   ├── prisma.ts
+│   ├── sound-cuelume.ts
+│   └── sound.tsx
+└── public/
+    ├── github-banner.png
+    ├── screenshot-desktop.png
+    └── screenshot-mobile.png
+```
 
 ## Getting Started
 
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) (compatible with the project's Next.js version)
-- `npm`
-- A PostgreSQL database (such as [Neon](https://neon.tech/))
-
-### Installation
-
 1. Clone the repository:
 
-   ```bash
-   git clone <repository-url>
-   cd <project-directory>
-   ```
+```bash
+git clone [https://github.com/ibamir/qassem.git](https://github.com/ibamir/qassem.git)
+cd qassem
+```
 
 2. Install dependencies:
 
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+```
 
-3. Create a `.env` file in the project root and set your database connection string:
+3. Configure your `.env` file with your PostgreSQL connection string (`DATABASE_URL`).
 
-   ```env
-   DATABASE_URL="your-postgresql-connection-string"
-   ```
-
-4. Apply database migrations:
-
-   ```bash
-   npx prisma migrate deploy
-   ```
-
-### Running Locally
+4. Run Prisma migrations and start the development server:
 
 ```bash
+npx prisma migrate deploy
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+## Contributing & License
 
-### Production Build
-
-```bash
-npm run build
-npm run start
-```
-
-## How It Works
-
-1. Create a room and choose a room ID.
-2. Share the room ID with your group.
-3. Everyone joins the room using that ID.
-4. Add expenses as they happen.
-5. Qassem calculates the total and splits it evenly among current participants.
-6. When everyone leaves, the room is designed to clean up automatically.
+Because this project is no longer maintained, pull requests and issues are not actively triaged. Check the repository license file for usage terms.
 
 ## Project Status
 
-**Qassem is no longer actively maintained.**
-
-This project is shared as-is with no guarantee of ongoing maintenance, support, or future updates. Feel free to inspect the code or use it as a starting point for your own work.
-
-## Usage & Attribution
-
-You are free to use, study, copy, modify, and redistribute this code for personal or commercial projects.
-
-**Attribution is required when using or redistributing the code:**
-
-- Credit **Qassem** as the original project.
-- Link back to the original repository: `<repository-url>`.
-- Preserve existing copyright and attribution notices in source files.
-- Note significant modifications when sharing derivative versions.
-
-This is a custom permission notice rather than a standard open-source license. Include this attribution notice (or an equivalent one) when redistributing.
-
-## Acknowledgements
-
-Built as an independent project. Thanks to the creators and maintainers of the open-source libraries and tools behind it.
+> **Note:** Qassem is **no longer maintained**. No further updates, bug fixes, or feature additions are planned.
