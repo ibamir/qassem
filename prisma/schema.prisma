@@ -7,12 +7,24 @@ datasource db {
   provider = "postgresql"
 }
 
-model Rooms { 
-    id                  String      @id
+model Rooms {
+    id                  String         @id
     title               String
-    participantsCount   Int         @default(1)       @map("participants_count")
-    createdAt           DateTime    @default(now())   @map("created_at")
+    participantsCount   Int            @default(1)       @map("participants_count")
+    createdAt           DateTime       @default(now())   @map("created_at")
+    lastActivityAt      DateTime       @default(now())   @map("last_activity_at")
     expenses            Expenses[]
+    participants        Participants[]
+}
+
+model Participants {
+    roomId     String   @map("room_id")
+    clientId   String   @map("client_id")
+    joinedAt   DateTime @default(now()) @map("joined_at")
+    room       Rooms    @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+    @@id([roomId, clientId])
+    @@map("participants")
 }
 
 model Expenses { 

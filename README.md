@@ -38,7 +38,8 @@ A simple, no-login bill-splitting app for group expenses in **TND** (Tunisian Di
 | **Expense Tracking** | Add and delete expenses inside a shared room with amounts in TND. |
 | **Equal Split Calculation** | Divides the room total by the number of participants. Shares are rounded up to the next 0.01 TND so the group never underpays. |
 | **Live Updates** | Changes made by one participant appear on everyone else's screen within about 4 seconds (polling, see [Design Decisions](#design-decisions)). |
-| **Room Lifecycle** | Participants can leave a room, and a room is deleted when the last participant leaves. |
+| **Anonymous Participants** | Each browser is counted once per room, even after refreshes or rejoining. Opening a room link counts you automatically. |
+| **Room Lifecycle** | A room is deleted when its last participant leaves, or after 30 days without activity. |
 | **Theme & Sound Feedback** | Includes light/dark theme support and toast notifications with sound cues. |
 
 ## Tech Stack
@@ -50,23 +51,34 @@ A simple, no-login bill-splitting app for group expenses in **TND** (Tunisian Di
 | **Styling & UI** | <kbd>[Tailwind CSS](https://tailwindcss.com/)</kbd> <kbd>[shadcn/ui](https://ui.shadcn.com/)</kbd> |
 | **Database & ORM** | <kbd>[PostgreSQL](https://www.postgresql.org/)</kbd> <kbd>[Prisma](https://www.prisma.io/)</kbd> <kbd>[Neon](https://neon.tech/)</kbd> |
 
+## Data Model
+
+| Table | Purpose |
+| :--- | :--- |
+| `rooms` | One row per room: ID, title, creation time, and last activity time. |
+| `participants` | One row per browser in a room, keyed by `(room, client ID)`. The row count is the participant count. Deleted with the room. |
+| `expenses` | One row per expense, linked to its room. Deleted with the room. |
+
 ## Design Decisions
 
-**No accounts.** A room is identified only by its room ID, and anyone who has the ID can view the room, add expenses, and delete expenses. This keeps joining to a single step. Because the ID is the only access control, every expense write and delete is scoped to the room (`deleteMany({ where: { id, roomId } })`), so knowing an expense ID alone is not enough to delete it from another room.
+**No accounts, but participants are still counted correctly.** Each browser generates a random ID and keeps it in `localStorage`. The server stores one `participants` row per room and browser, so joining twice, refreshing, or opening the room link does not count the same browser twice. Joining and leaving are idempotent: leaving twice does nothing the second time. The ID is not authentication. It cannot follow a person across devices or after storage is cleared, and anyone could fake one.
 
-**Participants are counted, not tracked.** With no accounts there is no identity to track, so the app keeps a counter: it goes up when someone joins and down when someone taps **Leave room**. When the counter reaches zero, the room is deleted with a conditional delete, so a room that gained a participant in the meantime is not removed. A heartbeat-based presence system would also catch closed tabs, but it needs an extra table, a timer on every client, and a cleanup job, which is more than a small no-login app justifies. The consequences are listed under [Known Limitations](#known-limitations).
+**The room ID is the only access control.** Anyone who has the ID can view the room, add expenses, and delete expenses. Room IDs are chosen by the creator and must be 6 to 32 characters of lowercase letters, numbers, and hyphens, which keeps them URL-safe and not trivially guessable. Every expense write and delete is scoped to its room (`deleteMany({ where: { id, roomId } })`), so knowing an expense ID alone is not enough to delete it from another room.
 
-**Live updates use polling, not push.** The room page is a server component that reads the room and its expenses from PostgreSQL. A small client component (`live-refresh.tsx`) calls `router.refresh()` every 4 seconds while the tab is visible, and once more when the tab becomes visible again. This avoids WebSockets and any extra service or environment variable. The cost is a delay of up to about 4 seconds and one server render per visible tab per interval.
+**Rooms are cleaned up in two ways.** A room is deleted when its last participant taps **Leave room**, using a conditional delete that only runs if no participants remain. Rooms with no activity for 30 days are deleted automatically, which covers rooms abandoned by closing the tab. There is no background job, so the cleanup runs whenever a new room is created.
 
-**Deleting an already-deleted expense is reported, not treated as an error.** If two people delete the same expense, the second request matches no row. The action returns `reason: 'not_found'`, the client shows an "Already deleted" toast and refreshes the list.
+**Live updates use polling, not push.** The room page is a server component that reads the room, its participant count, and its expenses from PostgreSQL. A small client component (`live-refresh.tsx`) calls `router.refresh()` every 4 seconds while the tab is visible, and once more when the tab becomes visible again. This avoids WebSockets and any extra service or environment variable. The cost is a delay of up to about 4 seconds and one server render per visible tab per interval.
+
+**Deleting an already-deleted expense is reported, not treated as an error.** If two people delete the same expense, the second request matches no row. The action returns `reason: 'not_found'`, the client shows an "Already deleted" toast, and the list refreshes.
 
 ## Known Limitations
 
-- **Closed tabs are not detected.** A room is deleted only when its last participant explicitly taps **Leave room**. Rooms abandoned by closing the tab remain in the database until removed manually.
-- **The participant count affects the split.** The per-person share is the total divided by the participant counter. A participant who closes the tab without leaving keeps the count high, which lowers everyone's share until the room ends.
+- **Closing a tab does not leave the room.** A participant counts until they tap **Leave room**, so the per-person share assumes everyone who joined is still splitting the bill. Abandoned rooms are removed after 30 days of inactivity.
+- **Clearing browser storage or switching devices counts as a new participant.** The anonymous ID lives in `localStorage` and cannot be recovered.
 - **Updates are not instant.** Other participants see changes after the next 4-second poll.
 - **Equal split only.** There is no per-person or custom split.
 - **The room ID is the only protection.** Share it only with the people you want in the room.
+- **Amounts are floating-point numbers**, stored as such and displayed rounded to 2 decimals.
 
 ## Environment Variables & Credentials
 
@@ -79,7 +91,7 @@ No user login or authentication credentials are required to use the app. Databas
 Example `.env`:
 
 ```env
-DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/qassem?sslmode=require"
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/qassem?sslmode=verify-full"
 ```
 
 > **Note:** Never commit real credentials or production connection strings to version control.
@@ -113,37 +125,65 @@ flowchart LR
 ```
 
 ### 2. Server Actions & Database Persistence
-**Role:** Shows how room actions, room queries, and Prisma read, write, and delete data in PostgreSQL.
+**Role:** Shows how the client calls server actions and how Prisma reads, writes, and deletes data in PostgreSQL.
 
 ```mermaid
 %%{init: { 'flowchart': { 'curve': 'linear', 'nodeSpacing': 55, 'rankSpacing': 130 } }}%%
 flowchart LR
-  entry["Create / join<br/>[content.tsx]"]
+  entry["Create / join<br/>[landing-page/content.tsx]"]
+  mount["Join on open<br/>[join-on-mount.tsx]"]
   add["Add expense<br/>[add-box.tsx]"]
   list["Expense list<br/>[display-cards.tsx]"]
   leave["Leave room<br/>[leaveRoomButton.tsx]"]
   room["Room route<br/>[page.tsx]"]
-  actions["Room actions<br/>[actions.ts]"]
+  actions["Server actions<br/>[actions.ts]"]
   prisma["Prisma client<br/>[prisma.ts]"]
-  pg["PostgreSQL"]
+  pg["PostgreSQL<br/>rooms, participants, expenses"]
 
-  entry -->|"create / join"| actions
-  add -->|"add expense"| actions
-  list -->|"delete expense"| actions
-  leave -->|"leave room"| actions
-  room -->|"query room"| prisma
+  entry -->|"addRoom / joinRoom"| actions
+  mount -->|"joinRoom"| actions
+  add -->|"addExpense"| actions
+  list -->|"deleteExpense"| actions
+  leave -->|"leaveRoom"| actions
+  room -->|"query room, count, expenses"| prisma
   actions -->|"uses"| prisma
   prisma -.->|"reads / writes / deletes"| pg
 ```
 
-### 3. Live Updates Between Participants
+### 3. Participants & Room Lifecycle
+**Role:** Shows how an anonymous browser ID becomes a participant, and how rooms are removed.
+
+```mermaid
+%%{init: { 'flowchart': { 'curve': 'linear', 'nodeSpacing': 50, 'rankSpacing': 100 } }}%%
+flowchart LR
+  id["Browser ID<br/>[client-id.ts]"]
+  create["Create room<br/>[addRoom]"]
+  join["Join or open room<br/>[joinRoom]"]
+  leave["Leave room<br/>[leaveRoom]"]
+  parts["participants rows"]
+  rooms["rooms row"]
+  stale["Stale cleanup<br/>30 days idle"]
+
+  id -->|"random ID in localStorage"| create
+  id --> join
+  id --> leave
+  create -->|"creates"| rooms
+  create -->|"first participant"| parts
+  join -->|"upsert, no duplicates"| parts
+  leave -->|"deletes own row"| parts
+  leave -->|"deletes room if empty"| rooms
+  create -->|"runs on creation"| stale
+  stale -->|"deletes idle rooms"| rooms
+```
+
+### 4. Live Updates Between Participants
 **Role:** Shows how a change made by one participant reaches everyone else's screen.
 
 ```mermaid
 %%{init: { 'flowchart': { 'curve': 'linear', 'nodeSpacing': 50, 'rankSpacing': 120 } }}%%
 flowchart LR
   a["Participant A<br/>[add-box.tsx]"]
-  actions["Room actions<br/>[actions.ts]"]
+  actions["Server actions<br/>[actions.ts]"]
   pg["PostgreSQL"]
   refresh["Live refresh<br/>[live-refresh.tsx]"]
   room["Room route<br/>[page.tsx]"]
@@ -156,7 +196,7 @@ flowchart LR
   room -->|"fresh data"| b
 ```
 
-### 4. Shared Layout, Theme & Sound System
+### 5. Shared Layout, Theme & Sound System
 **Role:** Shows how the root layout wires up global navigation, light/dark theme controls, toast notifications, and sound cues.
 
 ```mermaid
@@ -197,6 +237,7 @@ flowchart LR
 │   │   ├── content.tsx
 │   │   ├── display-cards.tsx
 │   │   ├── header.tsx
+│   │   ├── join-on-mount.tsx
 │   │   ├── leaveRoomButton.tsx
 │   │   ├── live-refresh.tsx
 │   │   └── result.tsx
@@ -211,9 +252,13 @@ flowchart LR
 │   │   └── toast.tsx
 │   └── header.tsx
 ├── lib/
+│   ├── client-id.ts
 │   ├── prisma.ts
 │   ├── sound-cuelume.ts
 │   └── sound.tsx
+├── prisma/
+│   ├── migrations/
+│   └── schema.prisma
 └── public/
     ├── github-banner.png
     ├── screenshot-desktop.png

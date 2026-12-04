@@ -14,11 +14,12 @@ import {
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { Label } from '../ui/label'
-import { addRoom, addUser } from '@/app/actions'
+import { addRoom, joinRoom } from '@/app/actions'
 import { useState } from 'react'
 import { useTheme } from 'next-themes'
 import { useRouter } from 'next/navigation'
 import { toast } from '../ui/toast'
+import { getClientId } from '@/lib/client-id'
 
 const items = [
     { label: 'Instant setup', icon: Bolt },
@@ -41,21 +42,20 @@ export default function Content() {
         if (!cleanId || !cleanTitle) return
 
         try {
-            const result = await addRoom(cleanId, cleanTitle)
+            const result = await addRoom(cleanId, cleanTitle, getClientId())
 
-            if (result.success) {
-                toast.success({
-                    title: 'Room created',
-                    description: 'Your room is ready. Invite others to join!',
-                })
-
-                setRoomTitle('')
-                setRoomId('')
-                router.push(`/room/${cleanId}`)
+            if (result.success && result.roomId) {
+                // existing success toast and resets
+                router.push(`/room/${result.roomId}`)   // use the normalized ID, not cleanId
             } else {
                 toast.error({
                     title: 'Failed to create room',
-                    description: 'This room ID may already be taken. Try another one.',
+                    description:
+                        result.reason === 'taken'
+                            ? 'This room ID is already taken. Try another one.'
+                            : result.reason === 'invalid_id'
+                                ? 'Use 6 to 32 characters: lowercase letters, numbers, or hyphens.'
+                                : 'Something went wrong. Please try again.',
                 })
             }
         } catch {
@@ -75,19 +75,22 @@ export default function Content() {
         if (!cleanId) return
 
         try {
-            const result = await addUser(cleanId)
+            const result = await joinRoom(cleanId, getClientId())
 
-            if (result.success) {
+            if (result.success && result.roomId) {
                 toast.success({
                     title: 'Room joined',
                     description: 'You have successfully joined the room.',
                 })
 
-                router.push(`/room/${cleanId}`)
+                router.push(`/room/${result.roomId}`)
             } else {
                 toast.error({
                     title: 'Failed to join room',
-                    description: 'Room not found. Check the room ID and try again.',
+                    description:
+                        result.reason === 'not_found'
+                            ? 'Room not found. Check the room ID and try again.'
+                            : 'Something went wrong. Please try again.',
                 })
             }
         } catch {

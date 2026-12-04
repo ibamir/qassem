@@ -4,6 +4,7 @@ import Content from '@/components/expensePage/content'
 import Header from '@/components/header'
 import { prisma } from '@/lib/prisma'
 import { LiveRefresh } from '@/components/expensePage/live-refresh'
+import { JoinOnMount } from '@/components/expensePage/join-on-mount'
 
 export default function RoomPage({ params }: { params: Promise<{ roomId: string }> }) {
     return (
@@ -25,8 +26,17 @@ async function RoomContent({ params }: { params: Promise<{ roomId: string }> }) 
     const { roomId } = await params
     const room = await prisma.rooms.findUnique({
         where: { id: roomId },
-        include: { expenses: true },
+        include: {
+            expenses: true,
+            _count: { select: { participants: true } },
+        },
     })
     if (!room) notFound()
-    return <Content room={room} />
+
+    return (
+        <>
+            <JoinOnMount roomId={room.id} />
+            <Content room={room} />
+        </>
+    )
 }
