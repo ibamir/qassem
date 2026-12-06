@@ -19,6 +19,7 @@ type DisplayCardsProps = {
     expenses: ExpenseProps[]
 }
 
+
 export default function DisplayCards({ expenses }: DisplayCardsProps) {
     const router = useRouter()
     const totalExpenses = expenses.length
@@ -44,7 +45,6 @@ export default function DisplayCards({ expenses }: DisplayCardsProps) {
                     description: 'Something went wrong. Please try again.',
                 })
             }
-
         } catch {
             toast.error({
                 title: 'Failed to delete expense',
@@ -54,56 +54,66 @@ export default function DisplayCards({ expenses }: DisplayCardsProps) {
     }
 
     return (
-        <section className="flex min-h-0 w-full flex-1 flex-col gap-4">
-            {/* Section header */}
-            <div className="flex shrink-0 items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                        <ReceiptText className="size-4" />
+        <div className="flex min-h-0 flex-1 flex-col">
+            {/* Heading */}
+            <div className="flex shrink-0 items-center justify-between border-b border-border/70 p-4 sm:p-5">
+                <div className="flex items-center gap-3">
+                    <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                        <ReceiptText className="size-5" />
                     </div>
 
-                    <div className="flex min-w-0 flex-col gap-0.5">
-                        <h2 className="text-sm font-semibold tracking-tight">Expenses</h2>
-                        <p className="text-xs text-muted-foreground">Your room transactions</p>
+                    <div>
+                        <h2 className="text-sm font-semibold tracking-tight">
+                            Expenses
+                        </h2>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                            Manage your shared transactions
+                        </p>
                     </div>
-
-                    <Badge variant="secondary" className="ml-1 tabular-nums">
-                        {totalExpenses}
-                    </Badge>
                 </div>
+
+                <Badge variant="secondary" className="rounded-full px-3 tabular-nums">
+                    {totalExpenses} {totalExpenses === 1 ? 'expense' : 'expenses'}
+                </Badge>
             </div>
 
-            {/* Expense list */}
+            {/* Transactions */}
             <ScrollArea className="min-h-0 flex-1">
                 {totalExpenses === 0 ? (
-                    <div className="flex min-h-64 w-full flex-col items-center justify-center border-y border-dashed border-border/70 px-6 py-10 text-center">
-                        <div className="mb-4 flex size-12 items-center justify-center rounded-xl bg-muted text-muted-foreground">
-                            <ReceiptText className="size-5" />
+                    <div className="flex min-h-80 flex-col items-center justify-center px-6 py-12 text-center">
+                        <div className="mb-5 flex size-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+                            <ReceiptText className="size-6" />
                         </div>
 
-                        <h3 className="text-sm font-semibold">No expenses yet</h3>
+                        <h3 className="text-sm font-semibold">
+                            No expenses yet
+                        </h3>
 
-                        <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-muted-foreground">
-                            Add your first expense to start tracking shared costs.
+                        <p className="mt-2 max-w-xs text-xs leading-relaxed text-muted-foreground">
+                            Your group's transactions will appear here.
+                            Add an expense to start tracking shared costs.
                         </p>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+                    <div className="divide-y divide-border/60 px-4 sm:px-6">
                         {expenses.map((expense) => (
                             <div
                                 key={expense.id}
-                                className="group flex min-w-0 items-center justify-between gap-3 border-b border-border/70 py-3.5"
+                                className="group flex min-w-0 items-center justify-between gap-4 py-4"
                             >
-                                <div className="flex min-w-0 flex-1 items-center gap-3">
-                                    <span className="size-1.5 shrink-0 rounded-full bg-primary" />
+                                <div className="flex min-w-0 items-center gap-3">
+                                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted">
+                                        <ReceiptText className="size-4 text-muted-foreground" />
+                                    </div>
+
                                     <span className="truncate text-sm font-medium">
                                         {expense.description}
                                     </span>
                                 </div>
 
-                                <div className="flex shrink-0 items-center gap-1">
-                                    <span className="whitespace-nowrap text-sm font-semibold tabular-nums tracking-tight">
-                                        {expense.amount.toString().replace('.', ',')}
+                                <div className="flex shrink-0 items-center gap-3">
+                                    <span className="whitespace-nowrap text-sm font-semibold tabular-nums">
+                                        {expense.amount.toFixed(2)}
                                         <span className="ml-1 text-xs font-medium text-muted-foreground">
                                             TND
                                         </span>
@@ -112,10 +122,13 @@ export default function DisplayCards({ expenses }: DisplayCardsProps) {
                                     <Button
                                         variant="ghost"
                                         size="icon"
-                                        className="size-8 shrink-0 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                                        className="size-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
                                         aria-label={`Delete ${expense.description}`}
                                         onClick={() =>
-                                            handleDeleteExpense(expense.roomId, expense.id)
+                                            handleDeleteExpense(
+                                                expense.roomId,
+                                                expense.id
+                                            )
                                         }
                                     >
                                         <Trash2 className="size-4" />
@@ -126,6 +139,17 @@ export default function DisplayCards({ expenses }: DisplayCardsProps) {
                     </div>
                 )}
             </ScrollArea>
-        </section>
+
+            {totalExpenses > 0 && (
+                <div className="flex shrink-0 items-center justify-between border-t border-border/70 bg-muted/20 px-5 py-3 sm:px-6">
+                    <span className="text-xs text-muted-foreground">
+                        {totalExpenses} recorded {totalExpenses === 1 ? 'transaction' : 'transactions'}
+                    </span>
+                    <span className="text-xs font-medium text-muted-foreground">
+                        All amounts in TND
+                    </span>
+                </div>
+            )}
+        </div>
     )
 }

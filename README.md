@@ -13,20 +13,24 @@ A simple, no-login bill-splitting app for group expenses in **TND** (Tunisian Di
 ## Screenshots
 
 <details>
-<summary>Desktop Screenshot</summary>
-
+<summary><strong>Desktop Screenshots</strong> — Room &amp; Expense Views (Light &amp; Dark)</summary>
 <br />
 
-![Qassem Desktop View](./public/screenshot-desktop.png)
+| Light Mode | Dark Mode |
+| :---: | :---: |
+| **Room View**<br>![Qassem Desktop Room View — Light](./public/screenshot-desktop.png) | **Room View**<br>![Qassem Desktop Room View — Dark](./public/screenshot-desktop-dark.png) |
+| **Expense View**<br>![Qassem Desktop Expense View — Light](./public/screenshot-desktop-expense.png) | **Expense View**<br>![Qassem Desktop Expense View — Dark](./public/screenshot-desktop-expense-dark.png) |
 
 </details>
 
 <details>
-<summary>Mobile Screenshot</summary>
-
+<summary><strong>Mobile Screenshots</strong> — Room &amp; Expense Views (Light &amp; Dark)</summary>
 <br />
 
-![Qassem Mobile View](./public/screenshot-mobile.png)
+| Light Mode | Dark Mode |
+| :---: | :---: |
+| **Room View**<br>![Qassem Mobile Room View — Light](./public/screenshot-mobile.png) | **Room View**<br>![Qassem Mobile Room View — Dark](./public/screenshot-mobile-dark.png) |
+| **Expense View**<br>![Qassem Mobile Expense View — Light](./public/screenshot-mobile-expense.png) | **Expense View**<br>![Qassem Mobile Expense View — Dark](./public/screenshot-mobile-expense-dark.png) |
 
 </details>
 

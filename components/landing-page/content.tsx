@@ -104,136 +104,135 @@ export default function Content() {
 
     const { theme } = useTheme()
 
+
     return (
-        <div className="mx-auto flex min-h-dvh w-full max-w-7xl items-center justify-center px-4 py-6 sm:px-6 md:min-h-0 md:h-full">
-            <div className="grid w-full grid-cols-1 items-center gap-6 lg:grid-cols-2 lg:gap-10">
-                {/* Form + Features */}
-                <div className="flex min-w-0 flex-col items-center gap-5">
-                    {/* Form */}
-                    <div className="flex h-180 w-full max-w-md flex-col justify-center gap-6">
-                        {/* Create room */}
-                        <div className="flex flex-col gap-4">
-                            <div className="flex items-start gap-3">
-                                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                                    <Plus className="size-5" />
-                                </div>
+        <div className="mx-auto flex min-h-dvh w-full max-w-7xl items-start justify-center px-4 pb-8 pt-8 sm:px-6 sm:pt-10 lg:max-w-8/10 lg:pt-12">
+            <div className="mx-auto grid w-full grid-cols-1 items-center gap-5 lg:grid-cols-2 lg:gap-10">
 
-                                <div className="flex flex-col gap-1">
-                                    <h2 className="text-base font-semibold tracking-tight">
-                                        Create a room
-                                    </h2>
-                                    <p className="text-sm text-muted-foreground">
-                                        Start a new group and invite others to split expenses.
-                                    </p>
-                                </div>
+                {/* Form */}
+                <div className="mx-auto flex w-full max-w-md min-w-0 flex-col gap-6">
+
+                    {/* Create room */}
+                    <div className="flex flex-col gap-5 rounded-2xl border border-border/80 bg-card p-5 shadow-sm sm:p-6">
+                        <div className="flex items-start gap-3">
+                            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                                <Plus className="size-5" />
                             </div>
 
-                            <div className="flex flex-col gap-3">
-                                <div className="flex flex-col gap-2">
-                                    <Label htmlFor="room-title">Room name</Label>
-                                    <div className="relative">
-                                        <ReceiptText className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                                        <Input
-                                            id="room-title"
-                                            className="h-11 pl-10"
-                                            placeholder="e.g. Friday Dinner"
-                                            onChange={(e) => setRoomTitle(e.target.value)}
-                                            value={roomTitle}
-                                        />
-                                    </div>
-                                </div>
-
-                                <div className="flex flex-col gap-2">
-                                    <Label htmlFor="room-id">Room ID</Label>
-                                    <div className="relative">
-                                        <Key className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                                        <Input
-                                            id="room-id"
-                                            className="h-11 pl-10"
-                                            placeholder="Choose a unique room ID"
-                                            onChange={(e) => setRoomId(e.target.value)}
-                                            value={roomId}
-                                        />
-                                    </div>
-                                    <p className="text-xs text-muted-foreground">
-                                        Share this ID with others so they can join.
-                                    </p>
-                                </div>
-
-                                <Button className="h-11 w-full gap-2" onClick={handleAddRoom}>
-                                    Create room
-                                    <ArrowRight className="size-4" />
-                                </Button>
+                            <div className="min-w-0 flex-1">
+                                <h2 className="text-base font-semibold tracking-tight">
+                                    Create a room
+                                </h2>
+                                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                                    Start a group and invite others to split expenses.
+                                </p>
                             </div>
-                        </div>
-
-                        {/* Divider */}
-                        <div className="relative flex items-center">
-                            <div className="h-px flex-1 bg-border" />
-                            <span className="px-3 text-xs font-medium text-muted-foreground">
-                                OR
+                            <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary">
+                                New
                             </span>
-                            <div className="h-px flex-1 bg-border" />
                         </div>
 
-                        {/* Join room */}
                         <div className="flex flex-col gap-4">
-                            <div className="flex items-start gap-3">
-                                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
-                                    <UsersRound className="size-5" />
-                                </div>
-
-                                <div className="flex flex-col gap-1">
-                                    <h2 className="text-base font-semibold tracking-tight">
-                                        Join a room
-                                    </h2>
-                                    <p className="text-sm text-muted-foreground">
-                                        Already have a room ID? Join your group.
-                                    </p>
-                                </div>
-                            </div>
-
                             <div className="flex flex-col gap-2">
-                                <Label htmlFor="join-room-id">Room ID</Label>
+                                <Label htmlFor="room-title">Room name</Label>
                                 <div className="relative">
-                                    <Link2 className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                                    <ReceiptText className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                                     <Input
-                                        id="join-room-id"
-                                        className="h-11 pl-10"
-                                        placeholder="Enter room ID"
-                                        onChange={(e) => setJoinRoomId(e.target.value)}
-                                        value={joinRoomId}
+                                        id="room-title"
+                                        className="h-11 border-border/80 bg-background pl-10"
+                                        placeholder="e.g. Friday Dinner"
+                                        onChange={(e) => setRoomTitle(e.target.value)}
+                                        value={roomTitle}
                                     />
                                 </div>
                             </div>
 
+                            <div className="flex flex-col gap-2">
+                                <Label htmlFor="room-id">Room ID</Label>
+                                <div className="relative">
+                                    <Key className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                                    <Input
+                                        id="room-id"
+                                        className="h-11 border-border/80 bg-background pl-10"
+                                        placeholder="Choose a unique room ID"
+                                        onChange={(e) => setRoomId(e.target.value)}
+                                        value={roomId}
+                                    />
+                                </div>
+                                <p className="text-xs text-muted-foreground">
+                                    Others will use this ID to join your room.
+                                </p>
+                            </div>
+
                             <Button
-                                variant="outline"
                                 className="h-11 w-full gap-2"
-                                onClick={handleAddUser}
+                                onClick={handleAddRoom}
                             >
-                                Join room
-                                <DoorOpen className="size-4" />
+                                Create room
+                                <ArrowRight className="size-4" />
                             </Button>
                         </div>
                     </div>
 
+                    {/* Join room */}
+                    <div className="flex flex-col gap-4 rounded-2xl border border-border/70 bg-muted/25 p-5 sm:p-6">
+                        <div className="flex items-start gap-3">
+                            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-background text-muted-foreground ring-1 ring-border/70">
+                                <UsersRound className="size-5" />
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                                <h2 className="text-base font-semibold tracking-tight">
+                                    Join a room
+                                </h2>
+                                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                                    Have an invitation? Enter the room ID to join.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                            <Label htmlFor="join-room-id">Room ID</Label>
+                            <div className="relative">
+                                <Link2 className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                                <Input
+                                    id="join-room-id"
+                                    className="h-11 border-border/80 bg-background pl-10"
+                                    placeholder="Enter room ID"
+                                    onChange={(e) => setJoinRoomId(e.target.value)}
+                                    value={joinRoomId}
+                                />
+                            </div>
+                        </div>
+
+                        <Button
+                            variant="outline"
+                            className="h-11 w-full gap-2 bg-background"
+                            onClick={handleAddUser}
+                        >
+                            Join room
+                            <DoorOpen className="size-4" />
+                        </Button>
+                    </div>
+
                     {/* Features */}
-                    <div className="flex w-full flex-wrap items-center justify-center gap-x-5 gap-y-3">
+                    <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 px-2">
                         {items.map((item) => (
                             <div
                                 key={item.label}
                                 className="flex items-center gap-2 text-muted-foreground"
                             >
                                 <item.icon className="size-3.5 shrink-0" />
-                                <span className="text-xs font-medium">{item.label}</span>
+                                <span className="text-xs font-medium">
+                                    {item.label}
+                                </span>
                             </div>
                         ))}
                     </div>
                 </div>
 
                 {/* Illustration */}
-                <div className="h-fit w-fit min-w-0 items-center justify-center overflow-hidden rounded-2xl border border-primary lg:block hidden">
+                <div className="hidden w-fit items-center justify-center overflow-hidden rounded-2xl border border-primary/40 bg-card lg:flex">
                     <img
                         src={
                             theme === 'dark'
@@ -241,10 +240,11 @@ export default function Content() {
                                 : '/landing-page-image.jpg'
                         }
                         alt="Split expenses with your group"
-                        className="h-180 w-full rounded-2xl object-contain"
+                        className="h-180 w-full object-contain"
                     />
                 </div>
             </div>
         </div>
     )
+
 }

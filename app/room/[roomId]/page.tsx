@@ -8,11 +8,11 @@ import { JoinOnMount } from '@/components/expensePage/join-on-mount'
 
 export default function RoomPage({ params }: { params: Promise<{ roomId: string }> }) {
     return (
-        <div className="flex min-h-dvh w-full flex-col gap-4 p-4 sm:gap-6 md:h-dvh md:min-h-0 md:overflow-hidden">
-            <div className="mx-auto w-full shrink-0">
+        <div className="flex min-h-dvh w-full flex-col gap-4 sm:gap-6 md:h-dvh md:min-h-0 md:overflow-hidden">
+            <div className="mx-auto w-full max-w-7xl lg:max-w-8/10 shrink-0">
                 <Header />
             </div>
-            <div className="flex min-h-0 w-full lg:p-12 flex-1 flex-col p-4">
+            <div className="flex min-h-0 w-full flex-1 flex-col">
                 <Suspense fallback={null}>
                     <RoomContent params={params} />
                 </Suspense>
