@@ -45,7 +45,10 @@ export default function Content() {
             const result = await addRoom(cleanId, cleanTitle, getClientId())
 
             if (result.success && result.roomId) {
-                // existing success toast and resets
+                toast.success({
+                    title: 'Room created',
+                    description: 'Your room is ready. Invite others to join!',
+                })
                 router.push(`/room/${result.roomId}`)   // use the normalized ID, not cleanId
             } else {
                 toast.error({
